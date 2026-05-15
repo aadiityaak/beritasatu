@@ -467,6 +467,65 @@ function beritasatu_render_card($post_obj, $image_size, $media_class, $show_exce
 		<?php endif; ?>
 
 		<?php
+		$exclude_category_ids = $selected_categories;
+		if (empty($exclude_category_ids) && !empty($category_sections)) {
+			$exclude_category_ids = array_values(array_filter(array_map('absint', wp_list_pluck($category_sections, 'cat_id'))));
+		}
+
+		$more_categories = get_categories(
+			array(
+				'taxonomy' => 'category',
+				'hide_empty' => true,
+				'orderby' => 'count',
+				'order' => 'DESC',
+				'number' => 8,
+				'exclude' => $exclude_category_ids,
+			)
+		);
+
+		if (empty($more_categories)) {
+			$more_categories = get_categories(
+				array(
+					'taxonomy' => 'category',
+					'hide_empty' => true,
+					'orderby' => 'count',
+					'order' => 'DESC',
+					'number' => 8,
+				)
+			);
+		}
+		?>
+
+		<?php if (!empty($more_categories)) : ?>
+			<section class="bs-section">
+				<div class="bs-section-header">
+					<h2 class="bs-section-title">Kategori Lainnya</h2>
+				</div>
+				<div class="row g-3 bs-cat-cards">
+					<?php foreach ($more_categories as $cat) : ?>
+						<?php
+						if (!$cat || is_wp_error($cat)) {
+							continue;
+						}
+						$cat_link = get_category_link($cat->term_id);
+						?>
+						<div class="col-6 col-md-4 col-lg-3">
+							<a class="bs-cat-card" href="<?php echo esc_url($cat_link); ?>">
+								<span class="bs-cat-card-name"><?php echo esc_html($cat->name); ?></span>
+								<span class="bs-cat-card-meta">
+									<span><?php echo esc_html(number_format_i18n((int) $cat->count)); ?> berita</span>
+									<svg class="bs-cat-card-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+										<path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+									</svg>
+								</span>
+							</a>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			</section>
+		<?php endif; ?>
+
+		<?php
 		$authors = get_users(
 			array(
 				'fields' => array('ID', 'display_name'),

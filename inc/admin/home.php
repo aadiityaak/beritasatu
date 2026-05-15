@@ -94,10 +94,7 @@ function beritasatu_sanitize_social_links($value)
 	foreach ($allowed as $key) {
 		$raw = isset($value[$key]) ? $value[$key] : '';
 		$raw = is_string($raw) ? trim($raw) : '';
-		if ($raw === '') {
-			continue;
-		}
-		$out[$key] = esc_url_raw($raw);
+		$out[$key] = $raw === '' ? '' : esc_url_raw($raw);
 	}
 
 	return $out;
@@ -124,10 +121,21 @@ function beritasatu_render_home_settings()
 		)
 	);
 
-	$social = get_option('beritasatu_footer_social', array());
+	$social_defaults = array(
+		'facebook' => 'https://facebook.com/',
+		'instagram' => 'https://instagram.com/',
+		'twitter' => 'https://x.com/',
+		'youtube' => 'https://youtube.com/',
+		'tiktok' => 'https://tiktok.com/',
+		'whatsapp' => 'https://wa.me/',
+		'linkedin' => 'https://linkedin.com/',
+	);
+
+	$social = get_option('beritasatu_footer_social', $social_defaults);
 	if (!is_array($social)) {
 		$social = array();
 	}
+	$social = wp_parse_args($social, $social_defaults);
 
 	?>
 	<div class="wrap">
@@ -136,72 +144,64 @@ function beritasatu_render_home_settings()
 		<form method="post" action="options.php">
 			<?php settings_fields('beritasatu_home'); ?>
 
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row">Kategori di Home</th>
-					<td>
-						<fieldset>
-							<legend class="screen-reader-text">Kategori di Home</legend>
-							<p class="description">Pilih kategori yang akan ditampilkan sebagai section/card di halaman Home.</p>
+			<div class="card" style="max-width: 980px; padding: 12px 16px;">
+				<h2 style="margin: 0 0 10px;">Kategori di Home</h2>
+				<p class="description" style="margin: 0 0 10px;">Pilih kategori yang akan ditampilkan sebagai section/card di halaman Home.</p>
 
-							<?php if (is_wp_error($categories) || empty($categories)) : ?>
-								<p>Tidak ada kategori.</p>
-							<?php else : ?>
-								<?php foreach ($categories as $cat) : ?>
-									<label style="display:block; margin: 6px 0;">
-										<input
-											type="checkbox"
-											name="beritasatu_home_categories[]"
-											value="<?php echo esc_attr($cat->term_id); ?>"
-											<?php checked(in_array((int) $cat->term_id, $selected, true)); ?>
-										/>
-										<?php echo esc_html($cat->name); ?>
-									</label>
-								<?php endforeach; ?>
-							<?php endif; ?>
-						</fieldset>
-					</td>
-				</tr>
+				<?php if (is_wp_error($categories) || empty($categories)) : ?>
+					<p>Tidak ada kategori.</p>
+				<?php else : ?>
+					<div style="columns: 2; column-gap: 24px; max-width: 820px;">
+						<?php foreach ($categories as $cat) : ?>
+							<label style="display:block; break-inside: avoid; margin: 6px 0;">
+								<input
+									type="checkbox"
+									name="beritasatu_home_categories[]"
+									value="<?php echo esc_attr($cat->term_id); ?>"
+									<?php checked(in_array((int) $cat->term_id, $selected, true)); ?>
+								/>
+								<?php echo esc_html($cat->name); ?>
+							</label>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
+			</div>
 
-				<tr>
-					<th scope="row">Sosial Media Footer</th>
-					<td>
-						<p class="description">Isi link sosial media yang ingin ditampilkan di footer. Kosongkan jika tidak dipakai.</p>
-						<table class="widefat striped" style="max-width: 820px;">
-							<tbody>
-								<tr>
-									<td style="width: 180px;"><strong>Facebook</strong></td>
-									<td><input class="regular-text" type="url" name="beritasatu_footer_social[facebook]" value="<?php echo esc_attr($social['facebook'] ?? ''); ?>" placeholder="https://facebook.com/..." /></td>
-								</tr>
-								<tr>
-									<td><strong>Instagram</strong></td>
-									<td><input class="regular-text" type="url" name="beritasatu_footer_social[instagram]" value="<?php echo esc_attr($social['instagram'] ?? ''); ?>" placeholder="https://instagram.com/..." /></td>
-								</tr>
-								<tr>
-									<td><strong>Twitter / X</strong></td>
-									<td><input class="regular-text" type="url" name="beritasatu_footer_social[twitter]" value="<?php echo esc_attr($social['twitter'] ?? ''); ?>" placeholder="https://x.com/..." /></td>
-								</tr>
-								<tr>
-									<td><strong>YouTube</strong></td>
-									<td><input class="regular-text" type="url" name="beritasatu_footer_social[youtube]" value="<?php echo esc_attr($social['youtube'] ?? ''); ?>" placeholder="https://youtube.com/..." /></td>
-								</tr>
-								<tr>
-									<td><strong>TikTok</strong></td>
-									<td><input class="regular-text" type="url" name="beritasatu_footer_social[tiktok]" value="<?php echo esc_attr($social['tiktok'] ?? ''); ?>" placeholder="https://tiktok.com/@..." /></td>
-								</tr>
-								<tr>
-									<td><strong>WhatsApp</strong></td>
-									<td><input class="regular-text" type="url" name="beritasatu_footer_social[whatsapp]" value="<?php echo esc_attr($social['whatsapp'] ?? ''); ?>" placeholder="https://wa.me/..." /></td>
-								</tr>
-								<tr>
-									<td><strong>LinkedIn</strong></td>
-									<td><input class="regular-text" type="url" name="beritasatu_footer_social[linkedin]" value="<?php echo esc_attr($social['linkedin'] ?? ''); ?>" placeholder="https://linkedin.com/..." /></td>
-								</tr>
-							</tbody>
-						</table>
-					</td>
-				</tr>
-			</table>
+			<div class="card" style="max-width: 980px; padding: 12px 16px; margin-top: 14px;">
+				<h2 style="margin: 0 0 10px;">Sosial Media Footer</h2>
+				<p class="description" style="margin: 0 0 14px;">Default diisi ke halaman utama masing-masing platform. Ubah ke akun kamu, atau kosongkan untuk menyembunyikan.</p>
+
+				<table class="form-table" role="presentation" style="margin-top: 0;">
+					<tr>
+						<th scope="row"><label for="bsu-social-facebook">Facebook</label></th>
+						<td><input id="bsu-social-facebook" class="regular-text ltr" type="url" name="beritasatu_footer_social[facebook]" value="<?php echo esc_attr($social['facebook']); ?>" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="bsu-social-instagram">Instagram</label></th>
+						<td><input id="bsu-social-instagram" class="regular-text ltr" type="url" name="beritasatu_footer_social[instagram]" value="<?php echo esc_attr($social['instagram']); ?>" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="bsu-social-twitter">Twitter / X</label></th>
+						<td><input id="bsu-social-twitter" class="regular-text ltr" type="url" name="beritasatu_footer_social[twitter]" value="<?php echo esc_attr($social['twitter']); ?>" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="bsu-social-youtube">YouTube</label></th>
+						<td><input id="bsu-social-youtube" class="regular-text ltr" type="url" name="beritasatu_footer_social[youtube]" value="<?php echo esc_attr($social['youtube']); ?>" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="bsu-social-tiktok">TikTok</label></th>
+						<td><input id="bsu-social-tiktok" class="regular-text ltr" type="url" name="beritasatu_footer_social[tiktok]" value="<?php echo esc_attr($social['tiktok']); ?>" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="bsu-social-whatsapp">WhatsApp</label></th>
+						<td><input id="bsu-social-whatsapp" class="regular-text ltr" type="url" name="beritasatu_footer_social[whatsapp]" value="<?php echo esc_attr($social['whatsapp']); ?>" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="bsu-social-linkedin">LinkedIn</label></th>
+						<td><input id="bsu-social-linkedin" class="regular-text ltr" type="url" name="beritasatu_footer_social[linkedin]" value="<?php echo esc_attr($social['linkedin']); ?>" /></td>
+					</tr>
+				</table>
+			</div>
 
 			<?php submit_button(); ?>
 		</form>

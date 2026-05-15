@@ -2,6 +2,8 @@
 
 defined('ABSPATH') || exit;
 
+require_once __DIR__ . '/inc/header.php';
+
 add_action('wp_enqueue_scripts', function () {
 	$theme = wp_get_theme();
 	$version = $theme->get('Version');

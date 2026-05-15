@@ -196,18 +196,53 @@ function beritasatu_render_card($post_obj, $image_size, $media_class, $show_exce
 			<section class="bs-section">
 				<div class="bs-section-header">
 					<h2 class="bs-section-title">Latest News</h2>
-					<a class="bs-section-link" href="<?php echo esc_url(get_permalink(get_option('page_for_posts')) ?: home_url('/')); ?>">See all</a>
+					<div class="bs-section-actions">
+						<?php if (count((array) $latest_query->posts) > 4) : ?>
+							<button class="bs-carousel-btn" type="button" data-bs-target="#bsLatestCarousel" data-bs-slide="prev" aria-label="Previous">
+								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+									<path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+								</svg>
+							</button>
+							<button class="bs-carousel-btn" type="button" data-bs-target="#bsLatestCarousel" data-bs-slide="next" aria-label="Next">
+								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+									<path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+								</svg>
+							</button>
+						<?php endif; ?>
+						<a class="bs-section-link" href="<?php echo esc_url(get_permalink(get_option('page_for_posts')) ?: home_url('/')); ?>">See all</a>
+					</div>
 				</div>
-				<div class="row g-3">
-					<?php while ($latest_query->have_posts()) : ?>
-						<?php
-						$latest_query->the_post();
-						?>
-						<div class="col-lg-3 col-md-6">
-							<?php beritasatu_render_card(get_post(), 'medium_large', 'bs-card-media--sm', false); ?>
+
+				<?php
+				$latest_posts = (array) $latest_query->posts;
+				$latest_chunks = array_chunk($latest_posts, 4);
+				?>
+
+				<?php if (count($latest_posts) > 4) : ?>
+					<div id="bsLatestCarousel" class="carousel slide bs-latest-carousel" data-bs-touch="true">
+						<div class="carousel-inner">
+							<?php foreach ($latest_chunks as $i => $chunk) : ?>
+								<div class="carousel-item <?php echo $i === 0 ? 'active' : ''; ?>">
+									<div class="row g-3">
+										<?php foreach ($chunk as $p) : ?>
+											<div class="col-12 col-md-6 col-lg-3">
+												<?php beritasatu_render_card($p, 'medium_large', 'bs-card-media--sm', false); ?>
+											</div>
+										<?php endforeach; ?>
+									</div>
+								</div>
+							<?php endforeach; ?>
 						</div>
-					<?php endwhile; ?>
-				</div>
+					</div>
+				<?php else : ?>
+					<div class="row g-3">
+						<?php foreach ($latest_posts as $p) : ?>
+							<div class="col-12 col-md-6 col-lg-3">
+								<?php beritasatu_render_card($p, 'medium_large', 'bs-card-media--sm', false); ?>
+							</div>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
 			</section>
 		<?php endif; ?>
 

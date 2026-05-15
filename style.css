@@ -81,6 +81,35 @@ a:hover {
   color: var(--bsu-accent);
 }
 
+.bs-section-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.bs-carousel-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 24, 39, 0.12);
+  background: #fff;
+  color: rgba(17, 24, 39, 0.82);
+  box-shadow: 0 8px 16px rgba(17, 24, 39, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.bs-carousel-btn:hover {
+  color: var(--bsu-accent);
+  border-color: rgba(227, 6, 19, 0.18);
+}
+
+.bs-latest-carousel .carousel-item {
+  padding-bottom: 0.1rem;
+}
+
 .bs-card {
   height: 100%;
   background: #fff;

@@ -753,3 +753,123 @@ article.modern-card.blog-card .read-more-arrow:hover {
     display: none;
   }
 }
+
+.bs-cat-block {
+  background: #fff;
+  border: 1px solid var(--bsu-border);
+  border-radius: var(--bsu-radius);
+  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.06);
+  overflow: hidden;
+  height: 100%;
+}
+
+.bs-cat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  border-bottom: 1px solid rgba(17, 24, 39, 0.08);
+}
+
+.bs-cat-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.bs-cat-title::before {
+  content: "";
+  width: 4px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--bsu-accent);
+}
+
+.bs-cat-title a {
+  color: var(--bsu-text);
+}
+
+.bs-cat-title a:hover {
+  color: var(--bsu-accent);
+}
+
+.bs-cat-link {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--bsu-accent);
+}
+
+.bs-cat-featured {
+  padding: 1rem;
+}
+
+.bs-cat-featured-media {
+  display: block;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0b1220;
+}
+
+.bs-cat-featured-media img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+}
+
+.bs-cat-featured-title {
+  margin: 0.85rem 0 0.35rem;
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.bs-cat-featured-title a {
+  color: var(--bsu-text);
+}
+
+.bs-cat-featured-title a:hover {
+  color: var(--bsu-accent);
+}
+
+.bs-cat-time {
+  font-size: 0.88rem;
+  color: rgba(17, 24, 39, 0.55);
+}
+
+.bs-cat-list {
+  padding: 0 1rem 0.9rem;
+}
+
+.bs-cat-item {
+  padding: 0.85rem 0;
+  border-top: 1px solid rgba(17, 24, 39, 0.08);
+}
+
+.bs-cat-item-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.98rem;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.bs-cat-item-title a {
+  color: var(--bsu-text);
+}
+
+.bs-cat-item-title a:hover {
+  color: var(--bsu-accent);
+}
+
+.bs-cat-empty {
+  padding: 1rem;
+  color: rgba(17, 24, 39, 0.55);
+  font-weight: 600;
+}

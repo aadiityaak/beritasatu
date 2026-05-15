@@ -76,6 +76,13 @@ function beritasatu_post_meta_line($post_id)
 	return '<span>' . esc_html($author) . '</span><span class="bs-dot"></span><span>' . esc_html($date) . '</span>';
 }
 
+function beritasatu_time_ago($post_id)
+{
+	$time = get_post_time('U', true, $post_id);
+	$diff = human_time_diff($time, current_time('timestamp'));
+	return $diff . ' lalu';
+}
+
 function beritasatu_render_card($post_obj, $image_size, $media_class, $show_excerpt)
 {
 	if (!$post_obj) {
@@ -326,40 +333,98 @@ function beritasatu_render_card($post_obj, $image_size, $media_class, $show_exce
 						<?php
 						$cat_id = (int) $section['cat_id'];
 						$cat_link = get_category_link($cat_id);
-						$cat_query = new WP_Query(
-							array(
-								'post_type' => 'post',
-								'posts_per_page' => 4,
-								'ignore_sticky_posts' => 1,
-								'cat' => $cat_id,
-								'post__not_in' => $used_ids,
-							)
-						);
-						?>
-						<div class="col-lg-6">
-							<div class="bs-section-header">
-								<h2 class="bs-section-title"><?php echo esc_html($section['label']); ?></h2>
-								<a class="bs-section-link" href="<?php echo esc_url($cat_link); ?>">See all</a>
-							</div>
-							<?php if ($cat_query->have_posts()) : ?>
-								<div class="row g-3">
-									<?php while ($cat_query->have_posts()) : ?>
-										<?php
-										$cat_query->the_post();
-										?>
-										<div class="col-md-6">
-											<?php beritasatu_render_card(get_post(), 'medium_large', 'bs-card-media--sm', false); ?>
-										</div>
-									<?php endwhile; ?>
-								</div>
-							<?php endif; ?>
-							<?php
-							$cat_ids = wp_list_pluck($cat_query->posts, 'ID');
-							if (!empty($cat_ids)) {
-								$used_ids = array_values(array_unique(array_merge($used_ids, $cat_ids)));
+
+						$tax = get_taxonomy('category');
+						$post_types = array('post');
+						if ($tax && !is_wp_error($tax) && isset($tax->object_type)) {
+							$post_types = array_values(array_unique(array_map('sanitize_key', (array) $tax->object_type)));
+							$post_types = array_values(
+								array_diff(
+									$post_types,
+									array('attachment', 'nav_menu_item', 'revision', 'custom_css', 'customize_changeset', 'oembed_cache', 'user_request')
+								)
+							);
+							if (empty($post_types)) {
+								$post_types = array('post');
 							}
-							wp_reset_postdata();
-							?>
+						}
+
+						$cat_query_args = array(
+							'post_type' => $post_types,
+							'posts_per_page' => 5,
+							'ignore_sticky_posts' => 1,
+							'cat' => $cat_id,
+						);
+						if (!empty($used_ids)) {
+							$cat_query_args['post__not_in'] = $used_ids;
+						}
+
+						$cat_query = new WP_Query($cat_query_args);
+						if (!$cat_query->have_posts() && isset($cat_query_args['post__not_in'])) {
+							unset($cat_query_args['post__not_in']);
+							$cat_query = new WP_Query($cat_query_args);
+						}
+						?>
+						<div class="col-lg-4 col-md-6">
+							<div class="bs-cat-block">
+								<div class="bs-cat-head">
+									<h2 class="bs-cat-title">
+										<a href="<?php echo esc_url($cat_link); ?>"><?php echo esc_html($section['label']); ?></a>
+									</h2>
+									<a class="bs-cat-link" href="<?php echo esc_url($cat_link); ?>">See all</a>
+								</div>
+
+								<?php if ($cat_query->have_posts()) : ?>
+									<?php
+									$cat_query->the_post();
+									$featured = get_post();
+									?>
+
+									<?php if ($featured) : ?>
+										<article class="bs-cat-featured">
+											<a class="bs-cat-featured-media" href="<?php the_permalink(); ?>">
+												<?php
+												if (has_post_thumbnail($featured->ID)) {
+													echo get_the_post_thumbnail($featured->ID, 'medium_large');
+												}
+												?>
+											</a>
+											<h3 class="bs-cat-featured-title">
+												<a href="<?php the_permalink(); ?>"><?php echo esc_html(get_the_title($featured->ID)); ?></a>
+											</h3>
+											<div class="bs-cat-time"><?php echo esc_html(beritasatu_time_ago($featured->ID)); ?></div>
+										</article>
+									<?php endif; ?>
+
+									<div class="bs-cat-list">
+										<?php while ($cat_query->have_posts()) : ?>
+											<?php
+											$cat_query->the_post();
+											$post_obj = get_post();
+											if (!$post_obj) {
+												continue;
+											}
+											?>
+											<article class="bs-cat-item">
+												<h4 class="bs-cat-item-title">
+													<a href="<?php the_permalink(); ?>"><?php echo esc_html(get_the_title($post_obj->ID)); ?></a>
+												</h4>
+												<div class="bs-cat-time"><?php echo esc_html(beritasatu_time_ago($post_obj->ID)); ?></div>
+											</article>
+										<?php endwhile; ?>
+									</div>
+								<?php else : ?>
+									<div class="bs-cat-empty">Belum ada berita.</div>
+								<?php endif; ?>
+
+								<?php
+								$cat_ids = wp_list_pluck($cat_query->posts, 'ID');
+								if (!empty($cat_ids)) {
+									$used_ids = array_values(array_unique(array_merge($used_ids, $cat_ids)));
+								}
+								wp_reset_postdata();
+								?>
+							</div>
 						</div>
 					<?php endforeach; ?>
 				</div>

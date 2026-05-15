@@ -88,7 +88,7 @@ function beritasatu_render_card($post_obj, $image_size, $media_class, $show_exce
 	if ($show_excerpt && empty($excerpt)) {
 		$excerpt = wp_trim_words(wp_strip_all_tags(get_post_field('post_content', $post_id)), 20, '...');
 	}
-	?>
+?>
 	<article class="bs-card">
 		<a class="bs-card-media <?php echo esc_attr($media_class); ?>" href="<?php echo esc_url($permalink); ?>">
 			<?php
@@ -110,7 +110,7 @@ function beritasatu_render_card($post_obj, $image_size, $media_class, $show_exce
 			<?php endif; ?>
 		</div>
 	</article>
-	<?php
+<?php
 }
 
 ?>
@@ -289,24 +289,33 @@ function beritasatu_render_card($post_obj, $image_size, $media_class, $show_exce
 		}
 		wp_reset_postdata();
 
-		$category_slugs = array(
-			'Business' => array('business', 'bisnis'),
-			'Sport News' => array('sport', 'sports', 'olahraga'),
-		);
+		$selected_categories = get_option('beritasatu_home_categories', array());
+		if (!is_array($selected_categories)) {
+			$selected_categories = array();
+		}
+		$selected_categories = array_values(array_filter(array_map('absint', $selected_categories)));
 
 		$category_sections = array();
-		foreach ($category_slugs as $label => $slugs) {
-			$cat_id = 0;
-			foreach ($slugs as $slug) {
-				$term = get_category_by_slug($slug);
-				if ($term) {
-					$cat_id = (int) $term->term_id;
-					break;
+		if (!empty($selected_categories)) {
+			foreach ($selected_categories as $cat_id) {
+				$term = get_term($cat_id, 'category');
+				if ($term && !is_wp_error($term)) {
+					$category_sections[] = array('label' => $term->name, 'cat_id' => (int) $term->term_id);
 				}
 			}
-			if ($cat_id) {
-				$category_sections[] = array('label' => $label, 'cat_id' => $cat_id);
+		} else {
+			$fallback_slugs = array('business', 'bisnis', 'sport', 'sports', 'olahraga');
+			foreach ($fallback_slugs as $slug) {
+				$term = get_category_by_slug($slug);
+				if ($term && !is_wp_error($term)) {
+					$category_sections[] = array('label' => $term->name, 'cat_id' => (int) $term->term_id);
+				}
 			}
+			$unique = array();
+			foreach ($category_sections as $row) {
+				$unique[$row['cat_id']] = $row;
+			}
+			$category_sections = array_values($unique);
 		}
 		?>
 

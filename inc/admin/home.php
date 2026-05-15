@@ -33,6 +33,16 @@ add_action('admin_init', function () {
 			'default' => array(),
 		)
 	);
+
+	register_setting(
+		'beritasatu_home',
+		'beritasatu_footer_social',
+		array(
+			'type' => 'array',
+			'sanitize_callback' => 'beritasatu_sanitize_social_links',
+			'default' => array(),
+		)
+	);
 });
 
 function beritasatu_sanitize_category_ids($value)
@@ -72,6 +82,27 @@ function beritasatu_sanitize_category_ids($value)
 	return array_values(array_unique($ordered));
 }
 
+function beritasatu_sanitize_social_links($value)
+{
+	if (!is_array($value)) {
+		return array();
+	}
+
+	$allowed = array('facebook', 'twitter', 'instagram', 'youtube', 'tiktok', 'whatsapp', 'linkedin');
+
+	$out = array();
+	foreach ($allowed as $key) {
+		$raw = isset($value[$key]) ? $value[$key] : '';
+		$raw = is_string($raw) ? trim($raw) : '';
+		if ($raw === '') {
+			continue;
+		}
+		$out[$key] = esc_url_raw($raw);
+	}
+
+	return $out;
+}
+
 function beritasatu_render_home_settings()
 {
 	if (!current_user_can('manage_options')) {
@@ -92,6 +123,11 @@ function beritasatu_render_home_settings()
 			'order' => 'ASC',
 		)
 	);
+
+	$social = get_option('beritasatu_footer_social', array());
+	if (!is_array($social)) {
+		$social = array();
+	}
 
 	?>
 	<div class="wrap">
@@ -126,6 +162,45 @@ function beritasatu_render_home_settings()
 						</fieldset>
 					</td>
 				</tr>
+
+				<tr>
+					<th scope="row">Sosial Media Footer</th>
+					<td>
+						<p class="description">Isi link sosial media yang ingin ditampilkan di footer. Kosongkan jika tidak dipakai.</p>
+						<table class="widefat striped" style="max-width: 820px;">
+							<tbody>
+								<tr>
+									<td style="width: 180px;"><strong>Facebook</strong></td>
+									<td><input class="regular-text" type="url" name="beritasatu_footer_social[facebook]" value="<?php echo esc_attr($social['facebook'] ?? ''); ?>" placeholder="https://facebook.com/..." /></td>
+								</tr>
+								<tr>
+									<td><strong>Instagram</strong></td>
+									<td><input class="regular-text" type="url" name="beritasatu_footer_social[instagram]" value="<?php echo esc_attr($social['instagram'] ?? ''); ?>" placeholder="https://instagram.com/..." /></td>
+								</tr>
+								<tr>
+									<td><strong>Twitter / X</strong></td>
+									<td><input class="regular-text" type="url" name="beritasatu_footer_social[twitter]" value="<?php echo esc_attr($social['twitter'] ?? ''); ?>" placeholder="https://x.com/..." /></td>
+								</tr>
+								<tr>
+									<td><strong>YouTube</strong></td>
+									<td><input class="regular-text" type="url" name="beritasatu_footer_social[youtube]" value="<?php echo esc_attr($social['youtube'] ?? ''); ?>" placeholder="https://youtube.com/..." /></td>
+								</tr>
+								<tr>
+									<td><strong>TikTok</strong></td>
+									<td><input class="regular-text" type="url" name="beritasatu_footer_social[tiktok]" value="<?php echo esc_attr($social['tiktok'] ?? ''); ?>" placeholder="https://tiktok.com/@..." /></td>
+								</tr>
+								<tr>
+									<td><strong>WhatsApp</strong></td>
+									<td><input class="regular-text" type="url" name="beritasatu_footer_social[whatsapp]" value="<?php echo esc_attr($social['whatsapp'] ?? ''); ?>" placeholder="https://wa.me/..." /></td>
+								</tr>
+								<tr>
+									<td><strong>LinkedIn</strong></td>
+									<td><input class="regular-text" type="url" name="beritasatu_footer_social[linkedin]" value="<?php echo esc_attr($social['linkedin'] ?? ''); ?>" placeholder="https://linkedin.com/..." /></td>
+								</tr>
+							</tbody>
+						</table>
+					</td>
+				</tr>
 			</table>
 
 			<?php submit_button(); ?>
@@ -133,4 +208,3 @@ function beritasatu_render_home_settings()
 	</div>
 	<?php
 }
-

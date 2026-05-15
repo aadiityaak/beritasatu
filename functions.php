@@ -3,6 +3,7 @@
 defined('ABSPATH') || exit;
 
 require_once __DIR__ . '/inc/header.php';
+require_once __DIR__ . '/inc/footer.php';
 if (is_admin()) {
 	require_once __DIR__ . '/inc/admin/home.php';
 }
